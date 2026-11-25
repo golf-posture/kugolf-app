@@ -74,9 +74,11 @@ export function Button({
 export function Header({
   title,
   onBack,
+  action,
 }: {
   title: string;
   onBack?: () => void;
+  action?: React.ReactNode;
 }) {
   return (
     <View style={ui.header}>
@@ -93,6 +95,7 @@ export function Header({
       <Txt bold style={{ fontSize: 16 }}>
         {title}
       </Txt>
+      {action && <View style={{ position: "absolute", right: 16 }}>{action}</View>}
     </View>
   );
 }
@@ -100,10 +103,12 @@ export function Screen({
   children,
   title,
   onBack,
+  action,
   style,
 }: PropsWithChildren<{
   title?: string;
   onBack?: () => void;
+  action?: React.ReactNode;
   style?: ViewStyle;
 }>) {
   const inset = useSafeAreaInsets();
@@ -117,7 +122,7 @@ export function Screen({
         },
       ]}
     >
-      {title && <Header title={title} onBack={onBack} />}
+      {title && <Header title={title} onBack={onBack} action={action} />}
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={[ui.content, style]}

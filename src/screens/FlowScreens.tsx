@@ -1,5 +1,5 @@
 import React from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
 import { cover, logo } from "../data/demo";
 import { Button, colors, Screen, Txt, ui } from "../components/ui";
 import { SwingVideo } from "../components/SwingVideo";
@@ -123,11 +123,15 @@ export function Preview({
 export function Loading({
   video,
   progress,
+  stage,
+  error,
   onBack,
   onError,
 }: {
   video: Video;
-  progress: number;
+  progress: number | null;
+  stage: string;
+  error: string | null;
   onBack: () => void;
   onError: () => void;
 }) {
@@ -156,20 +160,28 @@ export function Loading({
           accessibilityValue={{
             min: 0,
             max: 100,
-            now: Math.round(progress * 100),
+            ...(progress === null ? {} : { now: Math.round(progress * 100) }),
           }}
           style={s.analysisTrack}
         >
-          <View style={[s.analysisFill, { width: `${progress * 100}%` }]}>
+          <View style={[s.analysisFill, { width: `${(progress ?? 0) * 100}%` }]}>
             <View style={s.analysisDot} />
           </View>
         </View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 }}>
+          {progress === null && <ActivityIndicator size="small" color={colors.green} />}
+          <Txt style={ui.muted}>
+            {({ created: "업로드 준비 중", preparing_upload: "영상 준비 중", uploading: "영상 전송 중", queued: "분석 대기 중", preparing: "분석 준비 중", locating_golfer: "골퍼 확인 중", selecting_golfer: "골퍼 영역 설정 중", extracting_features: "스윙 특징 분석 중", detecting: "이벤트 검출 중", refining: "이벤트 시점 보정 중", feedback: "자세 피드백 계산 중", finalizing: "결과 정리 중", cancelling: "분석 중단 중", reconnecting: "서버 연결 확인 중" } as Record<string, string>)[stage] || "분석 중"}
+            {progress !== null ? ` · ${Math.floor(progress * 100)}%` : ""}
+          </Txt>
+        </View>
+        {error && <Txt style={[ui.muted, { marginTop: 8 }]}>{error}</Txt>}
       </View>
       <Txt bold style={[ui.heading, { marginTop: 34 }]}>
         스윙을 분석 중이에요.
       </Txt>
       <Txt style={[ui.muted, { marginTop: 12 }]}>
-        {"영상에서 주요 동작을 찾고\n각 장면의 자세를 살펴보고 있어요."}
+        {"영상에서 주요 동작의\n시점을 찾고 있어요."}
       </Txt>
       <View style={[ui.footer, { paddingBottom: 30 }]}>
         <View style={s.note}>
@@ -187,9 +199,11 @@ export function Loading({
 export function ErrorScreen({
   kind,
   onAction,
+  message,
 }: {
   kind: "permission" | "read" | "unavailable";
   onAction: () => void;
+  message?: string | null;
 }) {
   const content = {
     permission: {
@@ -220,20 +234,20 @@ export function ErrorScreen({
           </Txt>
         </View>
         <Txt bold style={[ui.heading, { textAlign: "center", marginTop: 30 }]}>
-          {content.title}
+          {kind === "unavailable" && message ? "분석을 완료하지 못했어요" : content.title}
         </Txt>
         <Txt style={[ui.muted, { textAlign: "center", marginTop: 22 }]}>
-          {content.body}
+          {message || content.body}
         </Txt>
         <View style={kind === "unavailable" ? s.note : { marginTop: 46 }}>
           <Txt style={[ui.muted, { textAlign: "center", fontSize: 12 }]}>
-            {content.note}
+            {kind === "unavailable" && message ? "위 안내를 확인한 뒤 다시 시도해주세요." : content.note}
           </Txt>
         </View>
       </View>
       <View style={ui.footer}>
         <Button
-          label={kind === "unavailable" ? "다른 영상 분석" : "홈으로 돌아가기"}
+          label={message ? "다시 시도" : kind === "unavailable" ? "다른 영상 분석" : "홈으로 돌아가기"}
           onPress={onAction}
         />
       </View>

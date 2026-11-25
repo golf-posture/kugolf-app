@@ -28,6 +28,10 @@ export async function pickVideo(): Promise<
     return {
       source: asset.uri,
       sample: false,
+      fileName: asset.fileName ?? undefined,
+      mimeType: asset.mimeType,
+      fileSize: asset.fileSize,
+      file: asset.file,
       // SDK 54's web picker returns seconds; native pickers return milliseconds.
       duration: (asset.duration ?? 0) / (Platform.OS === "web" ? 1 : 1000),
     };
