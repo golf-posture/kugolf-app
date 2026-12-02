@@ -221,7 +221,7 @@ export function SwingVideo({
               onFirstFrameRender={() => setSurfaceReady(true)}
               nativeControls={false}
               allowsVideoFrameAnalysis={false}
-              contentFit={stillAspectRatio ? "cover" : "contain"}
+              contentFit="contain"
               playsInline
               allowsPictureInPicture={false}
               fullscreenOptions={{ enable: false }}
